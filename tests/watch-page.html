@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- A local stand-in for YouTube's watch page: same element names, IDs, and hostile key handling. No YouTube content. -->
+<html lang="en" style="font-size:10px">
+<head>
+<meta charset="utf-8"><title>(2) __TITLE__ - YouTube</title>
+<style>
+:root{--bg:#fff;--t:#0f0f0f;--d:#606060;--r:#f2f2f2} html[dark]{--bg:#0f0f0f;--t:#f1f1f1;--d:#aaa;--r:#272727}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/20px Roboto,Arial,sans-serif}
+#masthead{position:sticky;top:0;height:56px;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:2020}
+#masthead i{width:480px;height:38px;border-radius:20px;border:1px solid color-mix(in srgb,var(--t) 20%,transparent)}
+ytd-watch-flexy{display:flex;gap:24px;padding:16px 24px;max-width:1700px;margin:auto} #primary{flex:1;min-width:0} #secondary{width:400px;flex:none;display:block}
+#movie_player{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden} #movie_player:fullscreen{border-radius:0}
+video{width:100%;height:100%;display:block}
+.ytp-progress-bar{position:absolute;left:12px;right:12px;bottom:44px;height:4px;background:rgba(255,255,255,.35)} .played{position:absolute;inset:0 auto 0 0;background:#f03}
+.ctl{position:absolute;left:20px;bottom:12px;color:#fff;font-size:13px;text-shadow:0 1px 2px #000} .caps{position:absolute;bottom:64px;left:0;right:0;text-align:center}
+.ytp-caption-segment{background:rgba(8,8,8,.8);color:#fff;font-size:18px;line-height:28px;padding:3px 8px}
+h1{font-size:20px;line-height:28px;margin:12px 0 8px} .own{display:flex;gap:12px;align-items:center} .own b{width:40px;height:40px;border-radius:50%;background:#7a8f3c} .own a{font-weight:500}
+.rel{display:flex;gap:8px;margin-bottom:8px} .rel i{width:168px;height:94px;border-radius:8px;background:var(--r)} .rel u{flex:1;height:14px;border-radius:4px;background:var(--r);margin-top:4px}
+#comments{height:900px}
+</style>
+</head>
+<body>
+<div id="masthead"><i></i><button id="fs" style="opacity:0" onclick="p.requestFullscreen()">f</button></div>
+<ytd-watch-flexy>
+  <div id="primary">
+    <div id="movie_player"><video class="html5-main-video" muted></video>
+      <div class="caps"><span class="ytp-caption-segment">__CAPTION__</span></div>
+      <div class="ytp-progress-bar"><div class="played"></div></div><div class="ctl"></div></div>
+    <div id="below"><ytd-watch-metadata><h1>__TITLE__</h1><div class="own"><b></b><ytd-channel-name><a>Northside Maths</a></ytd-channel-name></div></ytd-watch-metadata><div id="comments"></div></div>
+  </div>
+  <div id="secondary"><div id="secondary-inner"><div id="related"></div></div></div>
+</ytd-watch-flexy>
+<script>
+const v = document.querySelector('video'), p = document.getElementById('movie_player');
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+window.leaked = [];
+for (const t of ['keydown', 'keyup', 'keypress']) for (const cap of [true, false]) document.addEventListener(t, e => leaked.push(e.key), cap);
+p.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
+v.addEventListener('timeupdate', () => { document.querySelector('.played').style.width = v.currentTime / v.duration * 100 + '%'; document.querySelector('.ctl').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration); });
+fetch('/fixture.webm').then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); });
+document.getElementById('related').innerHTML = '<div class="rel"><i></i><u></u></div>'.repeat(8);
+window.spa = (id, title) => { p.classList.remove('ad-showing'); history.pushState({}, '', '/watch?v=' + id); document.title = title + ' - YouTube'; document.querySelector('h1').textContent = title; v.currentTime = 0; document.dispatchEvent(new CustomEvent('yt-navigate-finish')); };
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+{
+  "name": "sidemark",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "e2e": "node --test --test-concurrency=1 tests/e2e.test.mjs",
+    "assets": "node scripts/build-assets.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "package": "sh scripts/package.sh"
+  },
+  "devDependencies": { "playwright": "^1.56.0" }
+}
