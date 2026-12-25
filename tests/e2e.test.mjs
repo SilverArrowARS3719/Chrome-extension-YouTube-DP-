@@ -143,6 +143,8 @@ test('switching video files an unsaved draft under the right video', async () =>
   await page.evaluate(() => spa('cells000002', 'Cell respiration in 12 minutes'));
   await panel().getByText('Your notes for this video').or(panel().getByText('to write a note here')).waitFor();
   await add(30, 'Where does glycolysis happen? :: The cytoplasm #biology');
+  assert.equal((await video('cells000002')).title, 'Untitled video'); // YouTube still shows the old title here
+  await page.waitForTimeout(3200);
   assert.equal((await video('cells000002')).title, 'Cell respiration in 12 minutes');
   assert.ok((await video()).notes.some(n => n.text === 'half finished' && Math.round(n.t) === 100));
 });

@@ -55,10 +55,24 @@
   };
 
   function videoMeta() {
+    // After a click on another video the URL changes first; the title and channel still describe the old one
+    // until this attribute catches up. Save without a title rather than with the wrong one: syncMeta fills it in.
+    const shown = document.querySelector('ytd-watch-flexy:not([hidden])')?.getAttribute('video-id');
+    if (shown && shown !== state.videoId) return { id: state.videoId, title: state.video?.title, channel: state.video?.channel, duration: 0 };
     const title = document.querySelector('ytd-watch-metadata h1')?.textContent.trim()
       || document.title.replace(/^\(\d+\)\s*/, '').replace(/ - YouTube$/, '');
     const channel = document.querySelector('ytd-watch-metadata ytd-channel-name a, #owner ytd-channel-name a')?.textContent.trim();
     return { id: state.videoId, title: title || state.video?.title, channel: channel || state.video?.channel, duration: player.duration() };
+  }
+
+  let synced = '';
+  function syncMeta() {
+    const v = state.video, m = v && videoMeta();
+    if (!m?.title || (m.title === v.title && (m.channel || '') === v.channel && (v.duration || !m.duration))) return;
+    const sig = JSON.stringify(m);
+    if (sig === synced) return;
+    synced = sig;
+    send('updateMeta', { video: m }).catch(() => {});
   }
 
   /* ---------- Toast ---------- */
@@ -434,6 +448,7 @@
     if (!state.videoId || !document.body) return;
     place();
     player.track();
+    syncMeta();
     if (!composer.active()) composer.paint();
     highlight();
     const sig = [player.duration(), player.ad(), markers.isConnected].join();

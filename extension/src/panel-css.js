@@ -6,8 +6,9 @@ globalThis.Sidemark.PANEL_CSS = `
 :host([data-theme=dark]) { --bg: #0f0f0f; --raised: #272727; --hover: #3f3f3f; --text: #f1f1f1; --dim: #aaa; --line: rgba(255,255,255,.2);
   --link: #3ea6ff; --on-link: #0f0f0f; --now: #263850; --danger: #ff8983; --shadow: 0 4px 24px rgba(0,0,0,.6); color-scheme: dark; }
 :host([hidden]) { display: none; }
-:host([data-place=side]) { margin-bottom: 16px; }
-:host([data-place=below]) { margin: 12px 0 16px; }
+/* !important: YouTube's own rules for children of these columns would otherwise win over :host */
+:host([data-place=side]) { margin: 0 0 16px !important; }
+:host([data-place=below]) { margin: 12px 0 16px !important; }
 :host([data-place=float]) { position: fixed; right: 16px; bottom: 16px; width: min(380px, calc(100vw - 32px)); z-index: 2200; }
 :host([data-place=float]) .panel { box-shadow: var(--shadow); }
 :host([data-place=player]) { position: absolute; left: 50%; bottom: 136px; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); z-index: 80; text-align: left; }

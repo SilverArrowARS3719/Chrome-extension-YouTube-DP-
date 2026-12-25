@@ -37,8 +37,14 @@ const writes = {
       clean.img = true;
     }
     const notes = (old?.notes || []).filter(n => n.id !== clean.id).concat(clean).sort(S.byTime);
-    await writeVideo({ ...meta, duration: meta.duration || old?.duration || 0, updatedAt: Date.now(), notes }, extra);
+    await writeVideo({ ...meta, title: video.title ? meta.title : old?.title || meta.title, channel: meta.channel || old?.channel || '', duration: meta.duration || old?.duration || 0, updatedAt: Date.now(), notes }, extra);
     return clean;
+  },
+  /** Correct the title, channel, or length once YouTube has finished loading them. */
+  async updateMeta({ video }) {
+    const old = await readVideo(video?.id), meta = S.cleanVideo({ ...video, notes: [] });
+    if (!old || !meta) return;
+    await store.set({ ['v:' + old.id]: { ...old, title: video.title ? meta.title : old.title, channel: meta.channel || old.channel, duration: meta.duration || old.duration } });
   },
   async deleteNote({ videoId, noteId }) {
     const video = await readVideo(videoId);

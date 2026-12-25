@@ -50,7 +50,7 @@ export async function launch({ dark = false, viewport = { width: 1280, height: 8
     const url = new URL(route.request().url());
     if (url.pathname === '/fixture.webm') return route.fulfill({ body: readFileSync(webm), contentType: 'video/webm' });
     const body = readFileSync(join(here, 'watch-page.html'), 'utf8')
-      .replaceAll('__TITLE__', titles[url.searchParams.get('v')] || 'A lecture').replace('__CAPTION__', 'the slope of the tangent line');
+      .replaceAll('__TITLE__', titles[url.searchParams.get('v')] || 'A lecture').replace('__ID__', url.searchParams.get('v')).replace('__CAPTION__', 'the slope of the tangent line');
     return route.fulfill({ body: dark ? body.replace('<html ', '<html dark ') : body, contentType: 'text/html' });
   });
   const sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker');

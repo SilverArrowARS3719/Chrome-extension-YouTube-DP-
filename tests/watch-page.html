@@ -21,7 +21,7 @@ h1{font-size:20px;line-height:28px;margin:12px 0 8px} .own{display:flex;gap:12px
 </head>
 <body>
 <div id="masthead"><i></i><button id="fs" style="opacity:0" onclick="p.requestFullscreen()">f</button></div>
-<ytd-watch-flexy>
+<ytd-watch-flexy video-id="__ID__">
   <div id="primary">
     <div id="movie_player"><video class="html5-main-video" muted></video>
       <div class="caps"><span class="ytp-caption-segment">__CAPTION__</span></div>
@@ -39,6 +39,6 @@ p.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
 v.addEventListener('timeupdate', () => { document.querySelector('.played').style.width = v.currentTime / v.duration * 100 + '%'; document.querySelector('.ctl').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration); });
 fetch('/fixture.webm').then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); });
 document.getElementById('related').innerHTML = '<div class="rel"><i></i><u></u></div>'.repeat(8);
-window.spa = (id, title) => { p.classList.remove('ad-showing'); history.pushState({}, '', '/watch?v=' + id); document.title = title + ' - YouTube'; document.querySelector('h1').textContent = title; v.currentTime = 0; document.dispatchEvent(new CustomEvent('yt-navigate-finish')); };
+window.spa = (id, title) => { p.classList.remove('ad-showing'); history.pushState({}, '', '/watch?v=' + id); setTimeout(() => { document.querySelector('ytd-watch-flexy').setAttribute('video-id', id); document.title = title + ' - YouTube'; document.querySelector('h1').textContent = title; }, 2500); v.currentTime = 0; document.dispatchEvent(new CustomEvent('yt-navigate-finish')); };
 </script>
 </body></html>
